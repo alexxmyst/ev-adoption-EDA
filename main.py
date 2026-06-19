@@ -17,21 +17,24 @@ db_name = os.getenv('DB_NAME')
 
 db_url = f"postgresql://{user}:{password}@{host}:{port}/{db_name}"
 engine = sqlalchemy.create_engine(db_url)
-connection = engine.connect()
 
 #loading csv data 
 
 df = pd.read_csv(r"C:\Users\aleks\Desktop\EN_analysis_project\global_ev_adoption_behavior_2026.csv")
 
-
-df.fillna({"charging_station_accessibility": df["charging_station_accessibility"].mean(), "education level": "no information"})
-
 #df.to_sql("ev_data_raw", con=engine, if_exists="replace", index=False)
 
 # data cleaning and preprocessing
 
-instruction = text("select * from ev_data_raw where education_level is null")
-#result = connection.execute(instruction)
+df = df.fillna({"charging_station_accessibility": df["charging_station_accessibility"].mean(), "education_level": "No information"})
 
-#print(result.rowcount())
+df["home_charging_available"] = df["home_charging_available"].replace({1: "Yes", 0: "No"})
+
+df = df.drop_duplicates()
+
+print((df.describe()).to_string())
+
+df.to_sql("ev_data_clean", con=engine, if_exists="replace", index=False)
+
+
 
